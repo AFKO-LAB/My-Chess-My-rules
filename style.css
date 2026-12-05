@@ -206,3 +206,62 @@ footer {
   background: transparent;
   color: #94a3b8;
 }
+/* AFKO LAB INTRO */
+#introScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #090914;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  animation: introFade 3.5s forwards;
+}
+
+.intro-studio {
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: 7px;
+  color: #a78bfa;
+  animation: introZoom 1s ease;
+}
+
+.intro-presents {
+  margin-top: 10px;
+  letter-spacing: 8px;
+  color: #94a3b8;
+}
+
+.intro-line {
+  width: 0;
+  height: 2px;
+  background: #a78bfa;
+  margin: 25px;
+  animation: introLine 1s 0.5s forwards;
+}
+
+#introScreen h1 {
+  text-align: center;
+  font-size: 30px;
+  letter-spacing: 3px;
+}
+
+#introScreen h1::first-line {
+  color: white;
+}
+
+@keyframes introZoom {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes introLine {
+  to { width: 220px; }
+}
+
+@keyframes introFade {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
