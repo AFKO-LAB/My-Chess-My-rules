@@ -157,3 +157,52 @@ footer {
     font-size: 13px;
   }
 }
+
+.mode-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(90%, 380px);
+  padding: 28px;
+  border: 1px solid #8b5cf6;
+  border-radius: 20px;
+  background: #111126;
+  box-shadow: 0 0 80px #000;
+  z-index: 20;
+  text-align: center;
+}
+
+.mode-dialog h2 {
+  color: #a78bfa;
+  margin-bottom: 12px;
+}
+
+.mode-dialog p {
+  color: #94a3b8;
+  margin-bottom: 20px;
+}
+
+.mode-option,
+.mode-close {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin-top: 10px;
+  border: 1px solid #38385c;
+  border-radius: 10px;
+  background: #20203c;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.mode-option:hover {
+  background: #38306b;
+  border-color: #a78bfa;
+}
+
+.mode-close {
+  background: transparent;
+  color: #94a3b8;
+}
