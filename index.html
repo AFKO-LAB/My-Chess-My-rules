@@ -6,13 +6,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090914">
   <title>My Chess, My Rules</title>
-<link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>MY CHESS, MY RULES</h1>
-  <p>Kuralları satranç koyar. Kaosu biz
-</p>
 
-<script src="script.js"></script>
+  <main class="main-menu">
+
+    <header class="top-bar">
+      <div class="logo">♟ MCMR</div>
+      <div class="version">PRE-ALPHA 0.1</div>
+    </header>
+
+    <section class="hero">
+      <div class="chess-icon">♛</div>
+
+      <h1>MY CHESS,<br><span>MY RULES.</span></h1>
+
+      <p>Kuralları satranç koyar. Kaosu biz!</p>
+
+      <button id="playButton" class="play-button">
+        ♟ OYNA
+      </button>
+
+      <div class="hero-note">YOUR GAME. YOUR RULES.</div>
+    </section>
+
+    <section class="menu-grid">
+      <button class="menu-button" data-page="friends">👥 Arkadaşlar</button>
+      <button class="menu-button" data-page="missions">🎯 Görevler</button>
+      <button class="menu-button" data-page="profile">👤 Profil</button>
+      <button class="menu-button" data-page="shop">🛒 Mağaza</button>
+      <button class="menu-button" data-page="collection">🎮 Mini Oyunlar</button>
+      <button class="menu-button" data-page="settings">⚙️ Ayarlar</button>
+    </section>
+
+    <footer>
+      MY CHESS, MY RULES © 2026
+    </footer>
+
+  </main>
+
+  <div id="messageBox" class="message-box" hidden></div>
+
+  <script src="script.js"></script>
 </body>
 </html>
