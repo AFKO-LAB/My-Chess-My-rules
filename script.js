@@ -118,8 +118,13 @@ const pieceIcons = {
 };
 
 function openChessGame() {
-  document.querySelector(".main-menu").hidden = true;
+  const menu = document.querySelector(".main-menu");
+
+  menu.style.setProperty("display", "none", "important");
+
   chessGame.hidden = false;
+  chessGame.style.setProperty("display", "block", "important");
+
   renderChessBoard();
 }
 
