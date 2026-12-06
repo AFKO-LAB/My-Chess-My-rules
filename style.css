@@ -319,3 +319,31 @@ footer {
   color: #090914;
   font-weight: bold;
 }
+/* CHESS BOARD FIX */
+[hidden] {
+  display: none !important;
+}
+
+#chessGame {
+  width: 94%;
+  max-width: 500px;
+  margin: 20px auto;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+#chessBoard {
+  width: 100%;
+  max-width: 480px;
+  margin: 20px auto;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  overflow: hidden;
+}
+
+.chess-square {
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  font-size: clamp(25px, 10vw, 55px);
+}
