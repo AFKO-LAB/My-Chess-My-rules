@@ -91,35 +91,36 @@ document.addEventListener("keydown", event => {
 
 console.log(GAME_NAME + " başarıyla başlatıldı!");
 
-// ===== CHESS ARENA =====
+// ===== CHESS ARENA - REAL CHESS ENGINE =====
 
 const chessBoard = document.getElementById("chessBoard");
 const chessGame = document.getElementById("chessGame");
 const backToMenu = document.getElementById("backToMenu");
 const turnInfo = document.getElementById("turnInfo");
 
-let chessTurn = "w";
+let chess = null;
 let selectedSquare = null;
 
-let chessPieces = [
-  "rnbqkbnr",
-  "pppppppp",
-  "........",
-  "........",
-  "........",
-  "........",
-  "PPPPPPPP",
-  "RNBQKBNR"
-].join("").split("");
+try {
+  chess = new Chess();
+} catch (error) {
+  console.error("Satranç motoru yüklenemedi:", error);
+}
 
 const pieceIcons = {
-  K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙",
-  k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟"
+  K: "♔", Q: "♕", R: "♖",
+  B: "♗", N: "♘", P: "♙",
+  k: "♚", q: "♛", r: "♜",
+  b: "♝", n: "♞", p: "♟"
 };
 
 function openChessGame() {
-  const menu = document.querySelector(".main-menu");
+  if (!chess) {
+    showMessage("Satranç motoru yüklenemedi!");
+    return;
+  }
 
+  const menu = document.querySelector(".main-menu");
   menu.style.setProperty("display", "none", "important");
 
   chessGame.hidden = false;
@@ -129,120 +130,115 @@ function openChessGame() {
 }
 
 function renderChessBoard() {
+  if (!chess) return;
+
   chessBoard.innerHTML = "";
 
-  chessPieces.forEach((piece, index) => {
-    const square = document.createElement("div");
-    const row = Math.floor(index / 8);
-    const col = index % 8;
+  const board = chess.board();
 
-    square.className = "chess-square " +
-      ((row + col) % 2 === 0 ? "light" : "dark");
+  board.forEach((row, rowIndex) => {
+    row.forEach((piece, colIndex) => {
+      const square = document.createElement("div");
 
-    if (selectedSquare === index) {
-      square.classList.add("selected");
-    }
+      const file = "abcdefgh"[colIndex];
+      const rank = 8 - rowIndex;
+      const squareName = file + rank;
 
-    square.textContent = pieceIcons[piece] || "";
-    square.dataset.index = index;
+      square.className = "chess-square " +
+        ((rowIndex + colIndex) % 2 === 0 ? "light" : "dark");
 
-    chessBoard.appendChild(square);
+      square.dataset.square = squareName;
+
+      if (selectedSquare === squareName) {
+        square.classList.add("selected");
+      }
+
+      const possibleMoves = selectedSquare
+        ? chess.moves({ square: selectedSquare, verbose: true })
+        : [];
+
+      if (possibleMoves.some(move => move.to === squareName)) {
+        square.classList.add("possible");
+      }
+
+      if (piece) {
+        const symbol = piece.color === "w"
+          ? piece.type.toUpperCase()
+          : piece.type;
+
+        square.textContent = pieceIcons[symbol];
+      }
+
+      chessBoard.appendChild(square);
+    });
   });
 
-  turnInfo.textContent =
-    chessTurn === "w" ? "Beyazın sırası" : "Siyahın sırası";
-}
+  if (chess.in_checkmate()) {
+    turnInfo.textContent =
+      "ŞAH MAT! " + (chess.turn() === "w" ? "Siyah" : "Beyaz") + " kazandı!";
+  } else if (chess.in_stalemate()) {
+    turnInfo.textContent = "BERABERE! Pat.";
+  } else if (chess.in_draw()) {
+    turnInfo.textContent = "BERABERE!";
+  } else {
+    const player = chess.turn() === "w" ? "Beyaz" : "Siyah";
+    turnInfo.textContent = player + "ın sırası";
 
-function isWhite(piece) {
-  return piece !== "." && piece === piece.toUpperCase();
-}
-
-function validBasicMove(from, to) {
-  const piece = chessPieces[from];
-  const target = chessPieces[to];
-
-  if (!piece || piece === "." || from === to) return false;
-  if (target !== "." && isWhite(piece) === isWhite(target)) return false;
-  if ((chessTurn === "w") !== isWhite(piece)) return false;
-
-  const fr = Math.floor(from / 8);
-  const fc = from % 8;
-  const tr = Math.floor(to / 8);
-  const tc = to % 8;
-  const dr = tr - fr;
-  const dc = tc - fc;
-  const type = piece.toLowerCase();
-
-  if (type === "n") {
-    return (Math.abs(dr) === 2 && Math.abs(dc) === 1) ||
-           (Math.abs(dr) === 1 && Math.abs(dc) === 2);
-  }
-
-  if (type === "p") {
-    const direction = isWhite(piece) ? -1 : 1;
-    const startRow = isWhite(piece) ? 6 : 1;
-
-    if (dc === 0 && target === ".") {
-      if (dr === direction) return true;
-      if (fr === startRow && dr === 2 * direction &&
-          chessPieces[from + direction * 8] === ".") return true;
+    if (chess.in_check()) {
+      turnInfo.textContent += " — ŞAH!";
     }
-
-    if (Math.abs(dc) === 1 && dr === direction && target !== ".") {
-      return true;
-    }
-
-    return false;
   }
-
-  const straight = dr === 0 || dc === 0;
-  const diagonal = Math.abs(dr) === Math.abs(dc);
-
-  if (type === "r" && !straight) return false;
-  if (type === "b" && !diagonal) return false;
-  if (type === "q" && !straight && !diagonal) return false;
-  if (type === "k" && Math.max(Math.abs(dr), Math.abs(dc)) !== 1) return false;
-
-  if (type === "k") return true;
-
-  const stepR = Math.sign(dr);
-  const stepC = Math.sign(dc);
-  let r = fr + stepR;
-  let c = fc + stepC;
-
-  while (r !== tr || c !== tc) {
-    if (chessPieces[r * 8 + c] !== ".") return false;
-    r += stepR;
-    c += stepC;
-  }
-
-  return true;
 }
 
 chessBoard.addEventListener("click", event => {
+  if (!chess || chess.game_over()) return;
+
   const square = event.target.closest(".chess-square");
   if (!square) return;
 
-  const index = Number(square.dataset.index);
-  const piece = chessPieces[index];
+  const target = square.dataset.square;
+  const piece = chess.get(target);
 
-  if (selectedSquare === null) {
-    if (piece !== "." &&
-        isWhite(piece) === (chessTurn === "w")) {
-      selectedSquare = index;
-      renderChessBoard();
+  if (selectedSquare) {
+    const moves = chess.moves({
+      square: selectedSquare,
+      verbose: true
+    });
+
+    const chosenMove = moves.find(move => move.to === target);
+
+    if (chosenMove) {
+      const moveOptions = {
+        from: selectedSquare,
+        to: target
+      };
+
+      if (chosenMove.promotion) {
+        const choice = prompt(
+          "Piyonunu neye dönüştürmek istiyorsun? q=Vezir, r=Kale, b=Fil, n=At",
+          "q"
+        );
+
+        const promotion = (choice || "q").toLowerCase();
+
+        moveOptions.promotion =
+          ["q", "r", "b", "n"].includes(promotion)
+            ? promotion
+            : "q";
+      }
+
+      const result = chess.move(moveOptions);
+
+      if (result) {
+        selectedSquare = null;
+        renderChessBoard();
+        return;
+      }
     }
-    return;
   }
 
-  if (validBasicMove(selectedSquare, index)) {
-    chessPieces[index] = chessPieces[selectedSquare];
-    chessPieces[selectedSquare] = ".";
-    chessTurn = chessTurn === "w" ? "b" : "w";
-    selectedSquare = null;
-  } else if (piece !== "." &&
-             isWhite(piece) === (chessTurn === "w")) {
-    selectedSquare = index;
+  if (piece && piece.color === chess.turn()) {
+    selectedSquare = target;
   } else {
     selectedSquare = null;
   }
@@ -260,4 +256,5 @@ backToMenu.addEventListener("click", () => {
 
   selectedSquare = null;
 });
+
 
