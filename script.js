@@ -251,8 +251,13 @@ chessBoard.addEventListener("click", event => {
 });
 
 backToMenu.addEventListener("click", () => {
+  chessGame.style.setProperty("display", "none", "important");
   chessGame.hidden = true;
-  document.querySelector(".main-menu").hidden = false;
+
+  const menu = document.querySelector(".main-menu");
+  menu.hidden = false;
+  menu.style.removeProperty("display");
+
   selectedSquare = null;
 });
 
