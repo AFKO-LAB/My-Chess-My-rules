@@ -90,3 +90,164 @@ document.addEventListener("keydown", event => {
 });
 
 console.log(GAME_NAME + " başarıyla başlatıldı!");
+
+// ===== CHESS ARENA =====
+
+const chessBoard = document.getElementById("chessBoard");
+const chessGame = document.getElementById("chessGame");
+const backToMenu = document.getElementById("backToMenu");
+const turnInfo = document.getElementById("turnInfo");
+
+let chessTurn = "w";
+let selectedSquare = null;
+
+let chessPieces = [
+  "rnbqkbnr",
+  "pppppppp",
+  "........",
+  "........",
+  "........",
+  "........",
+  "PPPPPPPP",
+  "RNBQKBNR"
+].join("").split("");
+
+const pieceIcons = {
+  K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙",
+  k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟"
+};
+
+function openChessGame() {
+  document.querySelector(".main-menu").hidden = true;
+  chessGame.hidden = false;
+  renderChessBoard();
+}
+
+function renderChessBoard() {
+  chessBoard.innerHTML = "";
+
+  chessPieces.forEach((piece, index) => {
+    const square = document.createElement("div");
+    const row = Math.floor(index / 8);
+    const col = index % 8;
+
+    square.className = "chess-square " +
+      ((row + col) % 2 === 0 ? "light" : "dark");
+
+    if (selectedSquare === index) {
+      square.classList.add("selected");
+    }
+
+    square.textContent = pieceIcons[piece] || "";
+    square.dataset.index = index;
+
+    chessBoard.appendChild(square);
+  });
+
+  turnInfo.textContent =
+    chessTurn === "w" ? "Beyazın sırası" : "Siyahın sırası";
+}
+
+function isWhite(piece) {
+  return piece !== "." && piece === piece.toUpperCase();
+}
+
+function validBasicMove(from, to) {
+  const piece = chessPieces[from];
+  const target = chessPieces[to];
+
+  if (!piece || piece === "." || from === to) return false;
+  if (target !== "." && isWhite(piece) === isWhite(target)) return false;
+  if ((chessTurn === "w") !== isWhite(piece)) return false;
+
+  const fr = Math.floor(from / 8);
+  const fc = from % 8;
+  const tr = Math.floor(to / 8);
+  const tc = to % 8;
+  const dr = tr - fr;
+  const dc = tc - fc;
+  const type = piece.toLowerCase();
+
+  if (type === "n") {
+    return (Math.abs(dr) === 2 && Math.abs(dc) === 1) ||
+           (Math.abs(dr) === 1 && Math.abs(dc) === 2);
+  }
+
+  if (type === "p") {
+    const direction = isWhite(piece) ? -1 : 1;
+    const startRow = isWhite(piece) ? 6 : 1;
+
+    if (dc === 0 && target === ".") {
+      if (dr === direction) return true;
+      if (fr === startRow && dr === 2 * direction &&
+          chessPieces[from + direction * 8] === ".") return true;
+    }
+
+    if (Math.abs(dc) === 1 && dr === direction && target !== ".") {
+      return true;
+    }
+
+    return false;
+  }
+
+  const straight = dr === 0 || dc === 0;
+  const diagonal = Math.abs(dr) === Math.abs(dc);
+
+  if (type === "r" && !straight) return false;
+  if (type === "b" && !diagonal) return false;
+  if (type === "q" && !straight && !diagonal) return false;
+  if (type === "k" && Math.max(Math.abs(dr), Math.abs(dc)) !== 1) return false;
+
+  if (type === "k") return true;
+
+  const stepR = Math.sign(dr);
+  const stepC = Math.sign(dc);
+  let r = fr + stepR;
+  let c = fc + stepC;
+
+  while (r !== tr || c !== tc) {
+    if (chessPieces[r * 8 + c] !== ".") return false;
+    r += stepR;
+    c += stepC;
+  }
+
+  return true;
+}
+
+chessBoard.addEventListener("click", event => {
+  const square = event.target.closest(".chess-square");
+  if (!square) return;
+
+  const index = Number(square.dataset.index);
+  const piece = chessPieces[index];
+
+  if (selectedSquare === null) {
+    if (piece !== "." &&
+        isWhite(piece) === (chessTurn === "w")) {
+      selectedSquare = index;
+      renderChessBoard();
+    }
+    return;
+  }
+
+  if (validBasicMove(selectedSquare, index)) {
+    chessPieces[index] = chessPieces[selectedSquare];
+    chessPieces[selectedSquare] = ".";
+    chessTurn = chessTurn === "w" ? "b" : "w";
+    selectedSquare = null;
+  } else if (piece !== "." &&
+             isWhite(piece) === (chessTurn === "w")) {
+    selectedSquare = index;
+  } else {
+    selectedSquare = null;
+  }
+
+  renderChessBoard();
+});
+
+backToMenu.addEventListener("click", () => {
+  chessGame.hidden = true;
+  document.querySelector(".main-menu").hidden = false;
+  selectedSquare = null;
+});
+
