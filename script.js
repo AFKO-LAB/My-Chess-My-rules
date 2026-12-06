@@ -45,9 +45,14 @@ function openGameModes() {
     button.textContent = `${icon} ${name}`;
 
     button.addEventListener("click", () => {
-      showMessage(name + " modu hazırlanıyor!");
-      dialog.remove();
-    });
+  dialog.remove();
+
+  if (mode === "bot") {
+    openChessGame();
+  } else {
+    showMessage(name + " modu yakında!");
+  }
+});
 
     dialog.appendChild(button);
   });
