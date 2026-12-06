@@ -137,6 +137,8 @@ function renderChessBoard() {
   chessBoard.innerHTML = "";
 
   const board = chess.board();
+console.log("TAHTA VERİSİ:", board);
+console.log("KARE ALANI:", chessBoard);
 
   board.forEach((row, rowIndex) => {
     row.forEach((piece, colIndex) => {
