@@ -265,3 +265,57 @@ footer {
   0%, 75% { opacity: 1; }
   100% { opacity: 0; visibility: hidden; }
 }
+/* CHESS ARENA */
+#chessGame {
+  width: 100%;
+  max-width: 550px;
+  margin: 30px auto;
+  padding: 15px;
+  text-align: center;
+  color: white;
+}
+
+#chessBoard {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  border: 4px solid #a78bfa;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.chess-square {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: clamp(25px, 9vw, 55px);
+  cursor: pointer;
+  user-select: none;
+}
+
+.chess-square.light {
+  background: #f0d9b5;
+}
+
+.chess-square.dark {
+  background: #8b5e3c;
+}
+
+.chess-square.selected {
+  background: #facc15;
+}
+
+.chess-square.possible {
+  box-shadow: inset 0 0 0 5px #22c55e;
+}
+
+#backToMenu {
+  margin-top: 20px;
+  padding: 12px 25px;
+  border: 0;
+  border-radius: 10px;
+  background: #a78bfa;
+  color: #090914;
+  font-weight: bold;
+}
