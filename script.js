@@ -103,6 +103,7 @@ let selectedSquare = null;
 
 try {
   chess = new Chess();
+console.log("SATRAÇ MOTORU ÇALIŞIYOR!");
 } catch (error) {
   console.error("Satranç motoru yüklenemedi:", error);
 }
